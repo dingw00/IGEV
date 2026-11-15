@@ -327,8 +327,8 @@ class SubModule(nn.Module):
 class Feature(SubModule):
     def __init__(self):
         super(Feature, self).__init__()
-        pretrained =  True
-        model = timm.create_model('mobilenetv2_100', pretrained=pretrained, features_only=True)
+        # pretrained =  True
+        model = timm.create_model('mobilenetv2_100', pretrained=False, features_only=True)
         layers = [1,2,3,5,6]
         chans = [16, 24, 32, 96, 160]
         self.conv_stem = model.conv_stem
