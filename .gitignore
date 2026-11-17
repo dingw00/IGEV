@@ -2,3 +2,6 @@
 *__pycache__/
 pretrained_models/
 demo-output/
+tests/
+.vscode/
+converted_models/

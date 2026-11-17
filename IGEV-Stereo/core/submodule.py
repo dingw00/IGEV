@@ -157,16 +157,28 @@ def groupwise_correlation(fea1, fea2, num_groups):
     return cost
 
 def build_gwc_volume(refimg_fea, targetimg_fea, maxdisp, num_groups):
-    B, C, H, W = refimg_fea.shape
-    volume = refimg_fea.new_zeros([B, num_groups, maxdisp, H, W])
-    for i in range(maxdisp):
-        if i > 0:
-            volume[:, :, i, :, i:] = groupwise_correlation(refimg_fea[:, :, :, i:], targetimg_fea[:, :, :, :-i],
-                                                           num_groups)
+    """逐视差构造补齐到原图宽度的分组相关平面，再沿视差维堆叠。"""
+    # 原先预分配代价体再切片赋值，导出 ONNX 后产生 ScatterND，触发 ORT CUDA 的重复索引警告。
+    # 原写入索引并不重复；改用 pad + stack 保留计算语义，同时消除这些 ScatterND 节点及警告。
+    # 输出每个视差切片的统一形状为 [B, groups, H, W]，便于最后沿 D 维组合。
+    batch_size, _, height, width = refimg_fea.shape
+    planes = []
+    for disparity in range(maxdisp):
+        if disparity >= width:
+            # 位移不小于特征宽度时左右视图没有重叠区域，整张相关平面置零。
+            plane = refimg_fea.new_zeros([batch_size, num_groups, height, width])
+        elif disparity > 0:
+            # 正视差只计算重叠列；之后在左边补 disparity 列，恢复统一宽度及坐标对齐。
+            correlation = groupwise_correlation(
+                refimg_fea[..., disparity:], targetimg_fea[..., :-disparity], num_groups)
+            # 左侧补零以保持每个视差平面与原有水平位移对齐。
+            plane = F.pad(correlation, (disparity, 0))
         else:
-            volume[:, :, i, :, :] = groupwise_correlation(refimg_fea, targetimg_fea, num_groups)
-    volume = volume.contiguous()
-    return volume
+            # 零视差不裁剪特征，直接逐组计算同位置相关性。
+            plane = groupwise_correlation(refimg_fea, targetimg_fea, num_groups)
+        planes.append(plane)
+    # 堆叠后得到 [B, groups, D, H, W]，供后续 3D cost aggregation 使用。
+    return torch.stack(planes, dim=2).contiguous()
         
 
 

@@ -21,6 +21,7 @@
  * 08Aug2025  dingw  Initial creation.
  *********************************************************************/
 #include "StereoMatcher.h"
+#include "StereoModelIO.h"
 #include <memory>
 #include "AppLog.h"
 #include "CpuAffinity.h"
@@ -235,6 +236,24 @@ bool IGEVStereoMatcherTRT::loadModel(std::string modelPath, bool useGPU) {
 			size_t size = calculate_buffer_size(dims, type);
 			bufferSizes.push_back(size);
 		}
+		// 先核对输入/输出数量、名称、数据类型和静态维度，避免错误模型进入缓冲区分配阶段。
+		if (inputIndices.size() != 2 || outputIndices.size() != 1)
+			throw std::runtime_error("Stereo TensorRT engine must have two inputs and one output");
+		std::vector<std::string> inputNames;
+		for (int index : inputIndices) inputNames.emplace_back(engine->getIOTensorName(index));
+		const auto order = stereoInputIndices(inputNames);
+		const auto originalInputs = inputIndices;
+		inputIndices = {originalInputs[order[0]], originalInputs[order[1]]};
+		if (std::string(engine->getIOTensorName(outputIndices[0])) != "disparity")
+			throw std::runtime_error("Stereo TensorRT output must be named disparity");
+		for (size_t index = 0; index < bindingDims.size(); ++index) {
+			if (bindingTypes[index] != nvinfer1::DataType::kFLOAT)
+				throw std::runtime_error("Stereo TensorRT engine requires FP32 input and output tensors");
+			for (int dimension = 0; dimension < bindingDims[index].nbDims; ++dimension) {
+				if (bindingDims[index].d[dimension] <= 0)
+					throw std::runtime_error("Stereo TensorRT engine requires fixed positive tensor dimensions");
+			}
+		}
 		std::cout << "TRT allocated buffers successfully: " << numInputs << " Inputs, " << 
 			numOutputs << " Outputs." << std::endl;
 		//this->allocateDeviceBuffers();
@@ -304,20 +323,39 @@ void IGEVStereoMatcherTRT::compute(const cv::Mat& leftImage, const cv::Mat& righ
 	
 	Timer timer(readConfig("projDir").toStdString() + "output/cam_timer.log");
 	timer.start("Stereo Matcher FFLO Model Inference");
-	allocateDeviceBuffers();
 	auto [leftImg, rightImg] = preprocess(leftImage, rightImage);
+	// 模型采用固定尺寸；这里用预处理后的补边尺寸校验 engine 的静态 I/O 契约。
+	const std::vector<int64_t> expectedInput = {1, 3, leftImg.rows, leftImg.cols};
+	const std::vector<int64_t> expectedOutput = {1, 1, leftImg.rows, leftImg.cols};
+	for (int index : inputIndices) {
+		const auto& dims = bindingDims[index];
+		if (!stereoShapeMatches(std::vector<int64_t>(dims.d, dims.d + dims.nbDims), expectedInput))
+			throw std::runtime_error("Stereo TensorRT input dimensions do not match padded images");
+	}
+	const auto& outputDims = bindingDims[outputIndices[0]];
+	const std::vector<int64_t> outputShape(outputDims.d, outputDims.d + outputDims.nbDims);
+	if (!stereoShapeMatches(outputShape, expectedOutput) &&
+		!stereoShapeMatches(outputShape, {1, leftImg.rows, leftImg.cols}))
+		throw std::runtime_error("Stereo TensorRT output dimensions do not match padded images");
 	cv::Mat leftBlob = cv::dnn::blobFromImage(leftImg, 1.0, leftImg.size(), cv::Scalar(0, 0, 0), true, false);
 	cv::Mat rightBlob = cv::dnn::blobFromImage(rightImg, 1.0, rightImg.size(), cv::Scalar(0, 0, 0), true, false);
+	// 输入名称、类型和尺寸均通过检查后才申请显存，降低校验失败时留下资源的风险。
+	allocateDeviceBuffers();
 	/* 运行TensorRT Engine模型 */
 	// 准备输入数据缓冲区
 	std::vector<float> inputData;
 	inputData.assign((float*)leftBlob.datastart, (float*)leftBlob.dataend);
 	this->fillInputData(this->inputIndices[0], inputData.data(), this->bufferSizes[this->inputIndices[0]]);
 	inputData.assign((float*)rightBlob.datastart, (float*)rightBlob.dataend);
-	this->fillInputData(this->inputIndices[1], inputData.data(), this->bufferSizes[this->inputIndices[0]]);
+	this->fillInputData(this->inputIndices[1], inputData.data(), this->bufferSizes[this->inputIndices[1]]);
 	// 模型推理
 	
 	bool success = this->infer();
+	if (!success) {
+		freeDeviceBuffers();
+		disparity.release();
+		throw std::runtime_error("Stereo TensorRT inference failed");
+	}
 	// 读取输出数据
 	std::vector<float> outputData(this->bufferSizes[this->outputIndices[0]] / sizeof(float));
 	this->readOutputData(this->outputIndices[0], &outputData[0], this->bufferSizes[this->outputIndices[0]]);
@@ -372,8 +410,13 @@ void IGEVStereoMatcherTRT::allocateDeviceBuffers() {
 	for (int i = 0; i < engine->getNbIOTensors(); ++i) { // engine->getNbBindings()
 		
 		// 分配设备内存
-		void* buffer;
-		cudaMalloc(&buffer, bufferSizes[i]);
+		void* buffer = nullptr;
+		const cudaError_t status = cudaMalloc(&buffer, bufferSizes[i]);
+		if (status != cudaSuccess) {
+			// 本轮可能已分配部分缓冲区；失败时先统一释放，再向调用方报告 CUDA 错误。
+			freeDeviceBuffers();
+			throw std::runtime_error(std::string("Cannot allocate stereo GPU buffer: ") + cudaGetErrorString(status));
+		}
 		deviceBuffers.push_back(buffer);
 	}
 	
@@ -430,8 +473,9 @@ bool IGEVStereoMatcherTRT::infer() {
 	//auto inputIndices = this->getInputIndices();
 	for (size_t i = 0; i < this->inputIndices.size(); ++i) {
 		int binding_idx = this->inputIndices[i];
-		cudaMemcpy(this->deviceBuffers[binding_idx], this->hostBuffers[binding_idx],
-			bufferSizes[binding_idx], cudaMemcpyHostToDevice);
+		// 复制任一输入失败都返回 false，由 compute 负责释放显存并上报推理失败。
+		if (cudaMemcpy(this->deviceBuffers[binding_idx], this->hostBuffers[binding_idx],
+			bufferSizes[binding_idx], cudaMemcpyHostToDevice) != cudaSuccess) return false;
 	}
 	// 模型推理
 	bool success = context->executeV2(deviceBuffers.data());
@@ -441,8 +485,8 @@ bool IGEVStereoMatcherTRT::infer() {
 	}
 	for (size_t i = 0; i < this->outputIndices.size(); ++i) {
 		int binding_idx = this->outputIndices[i];
-		cudaMemcpy(this->hostBuffers[binding_idx], deviceBuffers[binding_idx],
-			bufferSizes[binding_idx], cudaMemcpyDeviceToHost);
+		if (cudaMemcpy(this->hostBuffers[binding_idx], deviceBuffers[binding_idx],
+			bufferSizes[binding_idx], cudaMemcpyDeviceToHost) != cudaSuccess) return false;
 	}
 
 	return true;
@@ -476,7 +520,6 @@ IGEVStereoMatcherONNX::~IGEVStereoMatcherONNX()
 {
 	if (sharedData->camStatus.stereoMatcherStatus->stereoModelLoaded)
 		unloadModel();
-	m_ortEnv.release();
 	qDebug() << "IGEV ONNX Stereo Matcher Model unloaded.";
 }
 bool IGEVStereoMatcherONNX::loadModel(std::string modelPath, bool useGPU) {
@@ -557,9 +600,9 @@ bool IGEVStereoMatcherONNX::loadModel(std::string modelPath, bool useGPU) {
 void IGEVStereoMatcherONNX::unloadModel() {
 	Timer timer(readConfig("projDir").toStdString() + "output/cam_timer.log");
 	timer.start("Unload IGEV Stereo Matcher FFLO ONNX Model");
-	// 释放会话
-	m_ortSession.release();
-	ortSessionOptions.release();
+	// 重置 ONNX Runtime RAII 对象，释放会话和对应的会话配置资源。
+	m_ortSession = Ort::Session{ nullptr };
+	ortSessionOptions = Ort::SessionOptions{};
 
 	sharedData->camStatus.stereoMatcherStatus->stereoModelLoaded = false;
 	qDebug() << "IGEV Stereo Matcher ONNX model unloaded.";
@@ -586,7 +629,21 @@ void IGEVStereoMatcherONNX::compute(const cv::Mat& leftImage, const cv::Mat& rig
 	std::vector<Ort::Value> ortInputs;
 	ortInputs.push_back(std::move(leftTensor));
 	ortInputs.push_back(std::move(rightTensor));
-	std::vector<const char*> input_node_names = { "leftImage","rightImage" };
+	// 导出模型可能采用不同的左右目输入命名；校验数量后按名称重排输入张量。
+	if (m_ortSession.GetInputCount() != 2 || m_ortSession.GetOutputCount() != 1)
+		throw std::runtime_error("Stereo ONNX model must have two inputs and one output");
+	Ort::AllocatorWithDefaultOptions allocator;
+	std::vector<std::string> inputNames;
+	for (size_t index = 0; index < 2; ++index) {
+		inputNames.emplace_back(m_ortSession.GetInputNameAllocated(index, allocator).get());
+		auto typeInfo = m_ortSession.GetInputTypeInfo(index);
+		auto info = typeInfo.GetTensorTypeAndShapeInfo();
+		if (info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
+			!stereoShapeMatches(info.GetShape(), inputTensorShape))
+			throw std::runtime_error("Stereo ONNX input type or dimensions do not match padded images");
+	}
+	const auto order = stereoInputIndices(inputNames);
+	std::vector<const char*> input_node_names = { inputNames[order[0]].c_str(), inputNames[order[1]].c_str() };
 	std::vector<const char*> output_node_names = { "disparity" };
 	// 执行推理
 	std::vector<Ort::Value> dispTensors =
@@ -598,8 +655,16 @@ void IGEVStereoMatcherONNX::compute(const cv::Mat& leftImage, const cv::Mat& rig
 			output_node_names.data(),
 			1);
 	// 输出后处理：读取缓冲区，还原成cv::Mat图像
+		// 在读取视差数据前检查输出类型和形状，避免将不兼容内存解释为 FP32 图像。
+	const auto outputInfo = dispTensors[0].GetTensorTypeAndShapeInfo();
+	const auto outputShape = outputInfo.GetShape();
+	if (outputInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
+		(!stereoShapeMatches(outputShape, {1, 1, leftImg.rows, leftImg.cols}) &&
+		 !stereoShapeMatches(outputShape, {1, leftImg.rows, leftImg.cols})))
+		throw std::runtime_error("Stereo ONNX output type or dimensions do not match padded images");
 	float* floatarr = dispTensors[0].GetTensorMutableData<float>();
-	disparity = cv::Mat(leftImage.size(), CV_32FC1, floatarr);
+	// 复制 ONNX Runtime 管理的输出内存，避免 dispTensors 离开作用域后 cv::Mat 悬空。
+	disparity = cv::Mat(leftImg.size(), CV_32FC1, floatarr).clone();
 	postprocess(disparity);
 }
 #endif  // USE_ONNX

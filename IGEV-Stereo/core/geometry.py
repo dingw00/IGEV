@@ -3,6 +3,19 @@ import torch.nn.functional as F
 from core.utils.utils import bilinear_sampler
 
 
+def _avg_pool_width_by_two(tensor):
+    """对相邻水平方向样本求均值，先裁成偶数宽以匹配 stride-2 的向下取整尺寸。"""
+    # 部署时 ONNX Runtime CUDA/cuDNN 曾无法执行展平后形如 [81920, 1, 1, 320] 的 AveragePool。
+    # 用相邻元素均值等价替代 avg_pool2d(kernel_size=[1, 2], stride=[1, 2])，绕开该池化执行路径。
+    # 若输入宽度为奇数，先丢弃最右侧无法配对的元素，保持池化输出为 floor(W / 2)。
+    even_width = tensor.shape[-1] // 2 * 2
+    # 分别取偶数列和后继奇数列，保证每对采样只沿图像宽度相邻。
+    left = tensor[..., :even_width:2]
+    right = tensor[..., 1:even_width:2]
+    # 两个相邻样本求平均，等价于宽度方向 kernel=2、stride=2 的平均池化。
+    return (left + right) * 0.5
+
+
 class Combined_Geo_Encoding_Volume:
     def __init__(self, init_fmap1, init_fmap2, geo_volume, num_levels=2, radius=4):
         self.num_levels = num_levels
@@ -20,12 +33,14 @@ class Combined_Geo_Encoding_Volume:
         init_corr = init_corr.reshape(b*h*w, 1, 1, w2)
         self.geo_volume_pyramid.append(geo_volume)
         self.init_corr_pyramid.append(init_corr)
+        # 显式实现原 avg_pool2d，以固定奇数长度时丢弃未配对末列的行为，确保每层尺寸与后续按 2**i 缩放的查询坐标一致。
         for i in range(self.num_levels-1):
-            geo_volume = F.avg_pool2d(geo_volume, [1,2], stride=[1,2])
+            geo_volume = _avg_pool_width_by_two(geo_volume)
             self.geo_volume_pyramid.append(geo_volume)
 
+        # 初始相关向量也按相同规则降采样，使其每一级都与几何编码体的查询尺度严格对齐。
         for i in range(self.num_levels-1):
-            init_corr = F.avg_pool2d(init_corr, [1,2], stride=[1,2])
+            init_corr = _avg_pool_width_by_two(init_corr)
             self.init_corr_pyramid.append(init_corr)
 
 
