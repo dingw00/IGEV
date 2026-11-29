@@ -6,6 +6,28 @@
 
 部署脚本需要 CUDA 版 PyTorch、ONNX、带 `CUDAExecutionProvider` 的 ONNX Runtime GPU，以及 TensorRT 的 `trtexec`。脚本本身不需要 TensorRT Python bindings；若后续用 Python API 加载或检查 engine，则需安装匹配版本的 bindings。当前转换脚本构建 engine 时使用 `--skipInference`，构建成功后退出。
 
+### 项目虚拟环境与本机 TensorRT 匹配
+
+本机 `trtexec` 为 TensorRT `10.14.1.48`（CUDA 12.9）。项目 `.venv` 使用对应的 `tensorrt-cu12==10.14.1.48.post1`；`post1` 是 Python 包发布修订。PyTorch 使用 `torch==2.11.0+cu129`，配套 `torchvision==0.26.0+cu129`。仅修改项目虚拟环境，不需要更改系统 CUDA 或驱动：
+
+```bash
+.venv/bin/python -m pip install --extra-index-url https://pypi.nvidia.com/ \
+  'tensorrt-cu12==10.14.1.48.post1'
+.venv/bin/python -m pip install --index-url https://pypi.org/simple \
+  --extra-index-url https://download.pytorch.org/whl/cu129 \
+  'torch==2.11.0+cu129' 'torchvision==0.26.0+cu129'
+.venv/bin/python -m pip check
+.venv/bin/python -c "import torch, tensorrt; print(torch.__version__, torch.version.cuda, tensorrt.__version__)"
+```
+
+从 TensorRT CUDA 13 包迁移时，先在该虚拟环境卸载旧的 `tensorrt`、`tensorrt-cu13`、`tensorrt-cu13-bindings` 和 `tensorrt-cu13-libs`，避免同名模块冲突。下载发生哈希校验失败时不要绕过校验，应重试官方源。
+
+PyTorch 从 CUDA 13 迁移时也需清理旧 NVIDIA 依赖。特别是 `nvidia-cudnn-cu13` 与 `nvidia-cudnn-cu12` 共用库目录，残留旧子库可能导致 `CUDNN_STATUS_SUBLIBRARY_VERSION_MISMATCH`。卸载旧包后需重新安装匹配的 CUDA 12 依赖以恢复重叠文件；除 `pip check` 外，还应实际运行模型验证。
+
+此处选用 PyTorch 2.11.0 配套的 cuDNN 9.17.1.4：实测 PyTorch 2.13.0 配套的 cuDNN 9.20.0.48 会加载系统 cuDNN 9.28 的 `libcudnn_engines_tensor_ir.so.9`，导致子库版本不匹配。类似问题见 [pytorch/pytorch#188892](https://github.com/pytorch/pytorch/issues/188892)。当前组合已通过一对默认图片的 TensorRT 速度及与 PyTorch FP32 的精度评估。
+
+`deserializeCudaEngine` 的 `Version tag does not match` 表示 engine 与 TensorRT runtime 的序列化版本不匹配，日志中的版本标签不是 CUDA 版本。构建和评估应使用匹配的 TensorRT；旧 engine 仍不兼容时，需用当前版本从 ONNX 重新构建。仅更换 PyTorch 的 CUDA 版本不能修复此错误。
+
 默认权重为 `pretrained_models/sceneflow.pth`，默认左右目测试图像来自 `demo-imgs/*/im0.png` 和 `demo-imgs/*/im1.png`。默认输入尺寸是 `1280×1024`，导出固定尺寸模型；左右图像会缩放到该尺寸。
 
 模型和分析产物默认放在 `converted_models/`。脚本会创建需要的输出目录。命令行完整选项可用 `python <script>.py --help` 查看。

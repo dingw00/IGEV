@@ -1,0 +1,44 @@
+{
+  "default_model": "models/GGEV_it32_1280_1024.onnx",
+  "format": "ONNX",
+  "models": [
+    {
+      "iterations": 4,
+      "opset": 18,
+      "file": "models/GGEV_it4_1280_1024.onnx",
+      "size_bytes": 153976235,
+      "sha256": "e203ef4d9282fa83b27c266be134c8b585d8dd50bea650402c11139fc94aa411"
+    },
+    {
+      "iterations": 8,
+      "opset": 18,
+      "file": "models/GGEV_it8_1280_1024.onnx",
+      "size_bytes": 154048215,
+      "sha256": "1a5237e895e0fe81be6f8f0c1cfec0910b103516c8244a97eb8856089878ef78"
+    },
+    {
+      "iterations": 16,
+      "opset": 18,
+      "file": "models/GGEV_it16_1280_1024.onnx",
+      "size_bytes": 154193226,
+      "sha256": "440df797a507f50031c039618feddb18c1543f228f3a564cd8555755758aa3c3"
+    },
+    {
+      "iterations": 32,
+      "opset": 17,
+      "file": "models/GGEV_it32_1280_1024.onnx",
+      "size_bytes": 154451960,
+      "sha256": "8b39b0b4f763a75bbb638905bb4c762defe6a55b5faed4a584f0836c0e6bd215"
+    }
+  ],
+  "inputs": {
+    "leftImage": {"dtype": "float32", "shape": [1, 3, 1024, 1280], "layout": "NCHW"},
+    "rightImage": {"dtype": "float32", "shape": [1, 3, 1024, 1280], "layout": "NCHW"}
+  },
+  "input_color": "RGB",
+  "input_range": [0.0, 255.0],
+  "normalization": "inside model",
+  "output": {
+    "disparity": {"dtype": "float32", "shape": [1, 1, 1024, 1280], "unit": "pixel"}
+  }
+}

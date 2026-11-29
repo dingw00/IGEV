@@ -5,3 +5,8 @@ demo-output/
 tests/
 .vscode/
 converted_models/
+build/
+GGEV/models
+GGEV/optimized
+GGEV/output
+GGEV/test_data
