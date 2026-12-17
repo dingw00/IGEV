@@ -21,7 +21,7 @@ python -m eval_stereo.run_eval `
 ```
 
 **常用可选参数**（完整默认值见 `python -m eval_stereo.run_eval --help`）：
-- **数据筛选**：`--dataset-root`、`--batches`（默认 `old_50`）、`--splits`（默认 `test`）、`--all-splits`（测 `new_200` 时开启）、`--seeds`、`--angles`、`--max-samples`、`--skip-missing`
+- **数据筛选**：`--dataset-root`、`--dataset-type auto|tea|eth3d|middlebury|tartanair`（默认自动识别）、`--batches`、`--splits`、`--all-splits`、`--seeds`、`--angles`、`--max-samples`、`--skip-missing`
 - **推理配置**：`--device`（默认 `cuda:0`）、`--ort-provider cuda|cpu`、`--allow-tf32`（默认关）、`--iters 32` / `--mixed-precision`（仅 PyTorch）、`--warmup 2`
 - **预处理覆写**：`--color-mode RGB|BGR`、`--input-scale raw_255|zero_one|minus_one_one|imagenet`、`--resize-width` / `--resize-height`
 - **源码与输出**：`--ggev-repo` / `--igev-repo` / `--fflo-repo`（PyTorch 用）、`--eval-depth`（算 mm 深度误差）、`--output-dir`、`--save-vis K`、`--save-pred`
@@ -33,6 +33,8 @@ ds = TeaStereoDataset(r"E:\HYKJ\IGEV\data\tea_stereo_250_scenes_20261211_094613"
 s = ds[0]  # s.left_rgb, s.right_rgb, s.disp_gt, s.masks['valid'|'plant'|'ground'|'consistent_diag'], s.meta
 ```
 
+**外部数据集**：支持 ETH3D、Middlebury Eval3 和 TartanAir 双目目录；通常可直接把数据集根目录传给 `--dataset-root` 自动识别。
+
 ---
 
 ## 2. 框架架构与目录结构
@@ -41,7 +43,7 @@ s = ds[0]  # s.left_rgb, s.right_rgb, s.disp_gt, s.masks['valid'|'plant'|'ground
 eval_stereo/
 ├── README.md                 # 本设计及使用文档
 ├── __init__.py
-├── dataset.py                # 数据集索引解析与样本读取接口（TeaStereoDataset / StereoSample）
+├── dataset.py                # 茶叶、ETH3D、Middlebury、TartanAir 数据集接口
 ├── preprocessors.py          # 模型专属预处理/后处理（PreprocessSpec / StereoPreprocessor）
 ├── backends/
 │   ├── __init__.py           # 后端工厂 create_backend()
@@ -55,6 +57,14 @@ eval_stereo/
 test/
 └── test_eval_stereo.py       # 单元测试（数据集读取、预处理/后处理、指标计算、工厂路由）
 ```
+
+### 核心模块说明（`eval_stereo/`）
+
+- `dataset.py`：`TeaStereoDataset` / `StereoSample`，按 `index.json` 筛选批次/划分/场景 seed/方位角，读取左右 RGB 图、`disp_px.npy`（回退 `.pfm`）、4 类布尔掩码及相机内外参元数据；
+- `preprocessors.py`：`PreprocessSpec` / `StereoPreprocessor`，内置 GGEV / IGEV / FFLO 各自的输入契约（默认 RGB、`[0, 255]` `float32` NCHW、32 倍数 Padding），支持参数覆写以及缩放后的视差按 `orig_W / model_W` 比例还原；
+- `backends/`：统一 `StereoBackend` 接口，自动按后缀路由至 `pytorch_backend.py`（`.pth`/`.pt`，支持 `core` 包隔离防 IGEV/FFLO 命名冲突）、`onnx_backend.py`（`.onnx`，默认关闭 TF32 且自动预加载 CUDA DLL）与 `trt_backend.py`（`.engine`/`.trt`，基于 PyTorch CUDA 缓冲）；
+- `metrics.py`：计算 `EPE / RMSE / Median / P95 / P99 / Max / Bad-1/2/3/5px / D1-all` 与可选深度误差（mm），并按 `all_valid`、`plant`、`ground`、`consistent_diag`、`inconsistent_diag` 五类区域分层汇总；
+- `runner.py` & `run_eval.py`：Warmup、耗时/FPS 统计、导出 `summary.json`、`*_per_view.csv`、`comparison.md` 与 Top-K 误差可视化拼图。
 
 ---
 

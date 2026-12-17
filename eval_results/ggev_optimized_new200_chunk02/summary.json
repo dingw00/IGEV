@@ -1,0 +1,148 @@
+{
+  "dataset": {
+    "dataset_type": "tea",
+    "root": "E:\\HYKJ\\IGEV\\data\\tea_stereo_250_scenes_20261211_094613",
+    "num_views": 28,
+    "num_scenes": 7,
+    "batches": [
+      "new_200"
+    ],
+    "splits": [
+      "test"
+    ],
+    "skipped_missing": 0,
+    "evaluated_views": 28
+  },
+  "models": [
+    {
+      "name": "ggev_it32_optimized",
+      "family": "ggev",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "ggev",
+        "model_path": "E:\\HYKJ\\IGEV\\GGEV\\optimized\\GGEV_it32_1280_1024_optimized_fp32.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "ggev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 32183.362828584253,
+        "median": 32176.4477500692,
+        "p95": 32186.61027000053,
+        "min": 32163.529600016773,
+        "max": 32402.635799953714,
+        "fps": 0.03107195495157614
+      },
+      "peak_torch_gpu_mem_mb": 0.0,
+      "metrics": {
+        "all_valid": {
+          "num_views": 28,
+          "pixel_count": 36469214,
+          "epe": 5.032590602276467,
+          "rmse": 9.765447836196817,
+          "median_ae": 0.9244662693568638,
+          "p95_ae": 22.557422556195938,
+          "p99_ae": 35.86951353618075,
+          "max_ae": 141.72720909118652,
+          "bad_1px": 48.204370404034485,
+          "bad_2px": 36.35046535414775,
+          "bad_3px": 31.376269858736194,
+          "bad_5px": 26.052692004823577,
+          "d1_all": 24.437203390234842,
+          "depth_mae_mm": 23.284018598752887,
+          "depth_rmse_mm": 104.06369807889628
+        },
+        "plant": {
+          "num_views": 28,
+          "pixel_count": 29915271,
+          "epe": 3.558984166670893,
+          "rmse": 7.995337641965269,
+          "median_ae": 0.7449665069580078,
+          "p95_ae": 19.060271767207546,
+          "p99_ae": 34.95218464170181,
+          "max_ae": 141.72720909118652,
+          "bad_1px": 42.619092436100615,
+          "bad_2px": 29.320446403443913,
+          "bad_3px": 23.85711297751573,
+          "bad_5px": 18.06990483221763,
+          "d1_all": 16.06356499327718,
+          "depth_mae_mm": 12.98024877967617,
+          "depth_rmse_mm": 39.834975233700696
+        },
+        "ground": {
+          "num_views": 28,
+          "pixel_count": 6553943,
+          "epe": 11.758821799051413,
+          "rmse": 15.455233840730882,
+          "median_ae": 12.041901997157506,
+          "p95_ae": 26.572514677047728,
+          "p99_ae": 38.842166602270936,
+          "max_ae": 93.0230770111084,
+          "bad_1px": 73.69819969444349,
+          "bad_2px": 68.43877037075238,
+          "bad_3px": 65.6972298965676,
+          "bad_5px": 62.489878230555256,
+          "d1_all": 62.658417993565095,
+          "depth_mae_mm": 70.31525864147233,
+          "depth_rmse_mm": 230.25210374262883
+        },
+        "consistent_diag": {
+          "num_views": 28,
+          "pixel_count": 22535041,
+          "epe": 2.663355709553847,
+          "rmse": 6.995794967941567,
+          "median_ae": 0.5015343257359096,
+          "p95_ae": 17.10600027356828,
+          "p99_ae": 31.956815921238494,
+          "max_ae": 120.78180694580078,
+          "bad_1px": 30.554579421444142,
+          "bad_2px": 18.514827641094595,
+          "bad_3px": 14.784543768968515,
+          "bad_5px": 11.741385338504598,
+          "d1_all": 10.899882542925038,
+          "depth_mae_mm": 11.332668981834361,
+          "depth_rmse_mm": 44.24732728082884
+        },
+        "inconsistent_diag": {
+          "num_views": 28,
+          "pixel_count": 13934173,
+          "epe": 8.864235684200944,
+          "rmse": 13.05531627134611,
+          "median_ae": 4.842504773821149,
+          "p95_ae": 26.24972009658813,
+          "p99_ae": 39.185181868416926,
+          "max_ae": 141.72720909118652,
+          "bad_1px": 76.748494510582,
+          "bad_2px": 65.19515008174507,
+          "bad_3px": 58.209238538950245,
+          "bad_5px": 49.19765241898461,
+          "d1_all": 46.330435254392206,
+          "depth_mae_mm": 42.61233852291294,
+          "depth_rmse_mm": 158.6712603332659
+        }
+      }
+    }
+  ]
+}

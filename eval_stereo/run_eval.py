@@ -7,7 +7,7 @@ import argparse
 from datetime import datetime
 from pathlib import Path
 
-from .dataset import TeaStereoDataset
+from .dataset import create_dataset
 from .preprocessors import get_default_spec
 from .runner import ModelTarget, evaluate_models
 
@@ -59,7 +59,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--dataset-root",
         type=Path,
         default=DEFAULT_DATASET,
-        help="Dataset root containing index.json.",
+        help="Dataset root directory (tea, eth3d, middlebury, tartanair, or plantstereo).",
+    )
+    parser.add_argument(
+        "--dataset-type",
+        choices=("auto", "tea", "eth3d", "middlebury", "tartanair", "plantstereo"),
+        default="auto",
+        help="Dataset format (default: auto-detect from directory layout).",
     )
     parser.add_argument(
         "--batches",
@@ -136,8 +142,9 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     splits = None if args.all_splits else args.splits
-    dataset = TeaStereoDataset(
+    dataset = create_dataset(
         root=args.dataset_root,
+        dataset_type=args.dataset_type,
         batches=args.batches,
         splits=splits,
         seeds=args.seeds,

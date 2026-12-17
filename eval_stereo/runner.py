@@ -68,8 +68,8 @@ def _save_error_visualization(
     gt_cm = colorize_disp(gt)
     pred_cm = colorize_disp(pred)
 
-    # Downscale each quadrant by 2x for compact inspection image (1280x1024 total)
-    qw, qh = w // 2, h // 2
+    # Downscale each quadrant by 2x for large images; keep 1x for smaller images
+    qw, qh = (w // 2, h // 2) if w >= 900 else (w, h)
     panels = [
         ("Left RGB", cv2.resize(left_bgr, (qw, qh))),
         (f"GT Disparity [{vmin:.1f}, {vmax:.1f}]px", cv2.resize(gt_cm, (qw, qh))),
@@ -119,31 +119,79 @@ def _write_comparison_markdown(
     dataset_summary: dict[str, Any],
     model_results: list[dict[str, Any]],
 ) -> None:
+    has_plant = any("plant" in r["metrics"] for r in model_results)
+    has_nocc = any("consistent_diag" in r["metrics"] for r in model_results)
+
     lines: list[str] = [
         "# 双目匹配模型测评对比报告",
         "",
         "## 数据集子集",
+        f"- 类型：`{dataset_summary.get('dataset_type', 'tea')}`",
         f"- 路径：`{dataset_summary['root']}`",
         f"- 批次：`{dataset_summary['batches']}` | 划分：`{dataset_summary['splits'] or ['all']}`",
         f"- 场景数：`{dataset_summary['num_scenes']}` | 视角数：`{dataset_summary['num_views']}`",
         "",
-        "## 综合性能对比（核心区域：`all_valid` 与 `plant` 茶叶冠层）",
-        "",
-        "| 模型 | 族 | 格式 | 均耗时 (ms) | FPS | All EPE (px) | All Bad3 (%) | All D1 (%) | Plant EPE (px) | Plant Bad3 (%) | Plant D1 (%) |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
 
-    for res in model_results:
-        agg = res["metrics"]
-        all_v = agg.get("all_valid", {})
-        plant = agg.get("plant", {})
-        lat = res["latency_ms"]
-        lines.append(
-            f"| {res['name']} | {res['family']} | {res['backend']['backend_type']} "
-            f"| {_fmt(lat.get('mean'), 2)} | {_fmt(lat.get('fps'), 2)} "
-            f"| {_fmt(all_v.get('epe'))} | {_fmt(all_v.get('bad_3px'), 2)} | {_fmt(all_v.get('d1_all'), 2)} "
-            f"| {_fmt(plant.get('epe'))} | {_fmt(plant.get('bad_3px'), 2)} | {_fmt(plant.get('d1_all'), 2)} |"
+    if has_plant:
+        lines.extend(
+            [
+                "## 综合性能对比（核心区域：`all_valid` 与 `plant` 茶叶冠层）",
+                "",
+                "| 模型 | 族 | 格式 | 均耗时 (ms) | FPS | All EPE (px) | All Bad3 (%) | All D1 (%) | Plant EPE (px) | Plant Bad3 (%) | Plant D1 (%) |",
+                "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ]
         )
+        for res in model_results:
+            agg = res["metrics"]
+            all_v = agg.get("all_valid", {})
+            plant = agg.get("plant", {})
+            lat = res["latency_ms"]
+            lines.append(
+                f"| {res['name']} | {res['family']} | {res['backend']['backend_type']} "
+                f"| {_fmt(lat.get('mean'), 2)} | {_fmt(lat.get('fps'), 2)} "
+                f"| {_fmt(all_v.get('epe'))} | {_fmt(all_v.get('bad_3px'), 2)} | {_fmt(all_v.get('d1_all'), 2)} "
+                f"| {_fmt(plant.get('epe'))} | {_fmt(plant.get('bad_3px'), 2)} | {_fmt(plant.get('d1_all'), 2)} |"
+            )
+    elif has_nocc:
+        lines.extend(
+            [
+                "## 综合性能对比（`all_valid` 全有效区与 `consistent_diag` 非遮挡区）",
+                "",
+                "| 模型 | 族 | 格式 | 均耗时 (ms) | FPS | All EPE (px) | All Bad1 (%) | All Bad2 (%) | All Bad3 (%) | Nocc EPE (px) | Nocc Bad1 (%) | Nocc Bad2 (%) |",
+                "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for res in model_results:
+            agg = res["metrics"]
+            all_v = agg.get("all_valid", {})
+            nocc = agg.get("consistent_diag", {})
+            lat = res["latency_ms"]
+            lines.append(
+                f"| {res['name']} | {res['family']} | {res['backend']['backend_type']} "
+                f"| {_fmt(lat.get('mean'), 2)} | {_fmt(lat.get('fps'), 2)} "
+                f"| {_fmt(all_v.get('epe'))} | {_fmt(all_v.get('bad_1px'), 2)} | {_fmt(all_v.get('bad_2px'), 2)} | {_fmt(all_v.get('bad_3px'), 2)} "
+                f"| {_fmt(nocc.get('epe'))} | {_fmt(nocc.get('bad_1px'), 2)} | {_fmt(nocc.get('bad_2px'), 2)} |"
+            )
+    else:
+        lines.extend(
+            [
+                "## 综合性能对比（`all_valid` 全有效区）",
+                "",
+                "| 模型 | 族 | 格式 | 均耗时 (ms) | FPS | All EPE (px) | RMSE (px) | Bad1 (%) | Bad2 (%) | Bad3 (%) | D1 (%) |",
+                "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for res in model_results:
+            agg = res["metrics"]
+            all_v = agg.get("all_valid", {})
+            lat = res["latency_ms"]
+            lines.append(
+                f"| {res['name']} | {res['family']} | {res['backend']['backend_type']} "
+                f"| {_fmt(lat.get('mean'), 2)} | {_fmt(lat.get('fps'), 2)} "
+                f"| {_fmt(all_v.get('epe'))} | {_fmt(all_v.get('rmse'))} "
+                f"| {_fmt(all_v.get('bad_1px'), 2)} | {_fmt(all_v.get('bad_2px'), 2)} | {_fmt(all_v.get('bad_3px'), 2)} | {_fmt(all_v.get('d1_all'), 2)} |"
+            )
 
     lines.extend(["", "## 分掩码区域详细指标", ""])
     for region in MASK_REGIONS:

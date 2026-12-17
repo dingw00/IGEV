@@ -1,0 +1,259 @@
+{
+  "dataset": {
+    "dataset_type": "tartanair",
+    "root": "E:\\HYKJ\\IGEV\\data\\tartanair_seasonsforest",
+    "num_views": 20,
+    "num_scenes": 20,
+    "batches": [
+      "Easy"
+    ],
+    "splits": [
+      "P001",
+      "P002",
+      "P003",
+      "P004",
+      "P005",
+      "P007",
+      "P008",
+      "P009",
+      "P010",
+      "P011"
+    ],
+    "skipped_missing": 0,
+    "evaluated_views": 15
+  },
+  "models": [
+    {
+      "name": "igev_pt",
+      "family": "igev",
+      "backend": {
+        "backend_type": "pytorch",
+        "model_family": "igev",
+        "model_path": "E:\\HYKJ\\IGEV\\IGEV-Stereo\\pretrained_models\\sceneflow.pth",
+        "fixed_hw": null,
+        "torch_version": "2.8.0+cu129",
+        "device": "cuda:0",
+        "iters": 32,
+        "mixed_precision": false,
+        "allow_tf32": false,
+        "repo_path": "E:\\HYKJ\\IGEV\\IGEV-Stereo"
+      },
+      "preprocess": {
+        "model_family": "igev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 670.0690399855375,
+        "median": 668.487599818036,
+        "p95": 677.9944801237434,
+        "min": 659.1616999357939,
+        "max": 678.7620999384671,
+        "fps": 1.4923835311381997
+      },
+      "peak_torch_gpu_mem_mb": 462.79,
+      "metrics": {
+        "all_valid": {
+          "num_views": 15,
+          "pixel_count": 4608000,
+          "epe": 3.494891886656504,
+          "rmse": 8.2409212763609,
+          "median_ae": 0.815082904836163,
+          "p95_ae": 17.786248338776634,
+          "p99_ae": 32.2382297659765,
+          "max_ae": 122.13211011886597,
+          "bad_1px": 44.26521267361111,
+          "bad_2px": 29.945377604166666,
+          "bad_3px": 23.704036458333334,
+          "bad_5px": 17.112999131944445,
+          "d1_all": 23.620073784722223
+        }
+      }
+    },
+    {
+      "name": "ggev_it32",
+      "family": "ggev",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "ggev",
+        "model_path": "E:\\HYKJ\\IGEV\\GGEV\\models\\GGEV_it32_1280_1024.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "ggev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 70088.37040664318,
+        "median": 76785.96349991858,
+        "p95": 79611.03128008544,
+        "min": 40951.21410000138,
+        "max": 80121.32050003856,
+        "fps": 0.014267702247864177
+      },
+      "peak_torch_gpu_mem_mb": 0.0,
+      "metrics": {
+        "all_valid": {
+          "num_views": 15,
+          "pixel_count": 4608000,
+          "epe": 2.848969111683447,
+          "rmse": 7.194458906005787,
+          "median_ae": 0.4875582592872282,
+          "p95_ae": 15.537046359366114,
+          "p99_ae": 29.289708193955338,
+          "max_ae": 117.22215747833252,
+          "bad_1px": 32.88687065972222,
+          "bad_2px": 24.684092881944444,
+          "bad_3px": 20.302560763888888,
+          "bad_5px": 14.915863715277778,
+          "d1_all": 20.21506076388889
+        }
+      }
+    },
+    {
+      "name": "fflo_onnx",
+      "family": "fflo",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "fflo",
+        "model_path": "E:\\HYKJ\\IGEV\\IGEV-Stereo\\converted_models\\FFLONet.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "fflo",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 2620.9522866643965,
+        "median": 2622.136700199917,
+        "p95": 2645.252729882486,
+        "min": 2591.2748998962343,
+        "max": 2648.1255998369306,
+        "fps": 0.3815407114002325
+      },
+      "peak_torch_gpu_mem_mb": 0.0,
+      "metrics": {
+        "all_valid": {
+          "num_views": 15,
+          "pixel_count": 4608000,
+          "epe": 5.298320571083244,
+          "rmse": 10.11719381864823,
+          "median_ae": 1.4357424546498805,
+          "p95_ae": 22.283133708974347,
+          "p99_ae": 34.51037316840236,
+          "max_ae": 98.5228042602539,
+          "bad_1px": 52.9728515625,
+          "bad_2px": 41.50436197916667,
+          "bad_3px": 36.888020833333336,
+          "bad_5px": 30.77204861111111,
+          "d1_all": 36.770269097222226
+        }
+      }
+    },
+    {
+      "name": "ggev_it32_optimized",
+      "family": "ggev",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "ggev",
+        "model_path": "E:\\HYKJ\\IGEV\\GGEV\\optimized\\GGEV_it32_1280_1024_optimized_fp32.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "ggev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 43378.30472000254,
+        "median": 43354.17379997671,
+        "p95": 43472.71042987704,
+        "min": 43343.34530006163,
+        "max": 43687.5986000523,
+        "fps": 0.023052998646553413
+      },
+      "peak_torch_gpu_mem_mb": 0.0,
+      "metrics": {
+        "all_valid": {
+          "num_views": 15,
+          "pixel_count": 4608000,
+          "epe": 2.8489458494353364,
+          "rmse": 7.194254424548087,
+          "median_ae": 0.4875437263554583,
+          "p95_ae": 15.537271058986265,
+          "p99_ae": 29.286898566375193,
+          "max_ae": 117.22406303882599,
+          "bad_1px": 32.88828125,
+          "bad_2px": 24.68413628472222,
+          "bad_3px": 20.302799479166666,
+          "bad_5px": 14.91720920138889,
+          "d1_all": 20.214735243055557
+        }
+      }
+    }
+  ]
+}

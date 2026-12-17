@@ -1,0 +1,148 @@
+{
+  "dataset": {
+    "dataset_type": "tea",
+    "root": "E:\\HYKJ\\IGEV\\data\\tea_stereo_250_scenes_20261211_094613",
+    "num_views": 28,
+    "num_scenes": 7,
+    "batches": [
+      "new_200"
+    ],
+    "splits": [
+      "test"
+    ],
+    "skipped_missing": 0,
+    "evaluated_views": 28
+  },
+  "models": [
+    {
+      "name": "ggev_it32_optimized",
+      "family": "ggev",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "ggev",
+        "model_path": "E:\\HYKJ\\IGEV\\GGEV\\optimized\\GGEV_it32_1280_1024_optimized_fp32.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "ggev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 29567.562232143246,
+        "median": 29564.576150034554,
+        "p95": 29576.79697496351,
+        "min": 29551.83400004171,
+        "max": 29666.90839990042,
+        "fps": 0.03382084705356224
+      },
+      "peak_torch_gpu_mem_mb": 0.0,
+      "metrics": {
+        "all_valid": {
+          "num_views": 28,
+          "pixel_count": 36382587,
+          "epe": 4.88323764464208,
+          "rmse": 9.547079728509221,
+          "median_ae": 0.9091664722987584,
+          "p95_ae": 22.132091821943003,
+          "p99_ae": 35.58037041527883,
+          "max_ae": 135.96041870117188,
+          "bad_1px": 47.857404972329206,
+          "bad_2px": 36.02606103848525,
+          "bad_3px": 30.97734913682746,
+          "bad_5px": 25.679168993672715,
+          "d1_all": 23.912081897859544,
+          "depth_mae_mm": 22.287983099238826,
+          "depth_rmse_mm": 87.66000011709578
+        },
+        "plant": {
+          "num_views": 28,
+          "pixel_count": 30064474,
+          "epe": 3.533814665231886,
+          "rmse": 7.928475140519351,
+          "median_ae": 0.7448599679129464,
+          "p95_ae": 18.885886478424066,
+          "p99_ae": 34.515474014282205,
+          "max_ae": 135.96041870117188,
+          "bad_1px": 42.67385486271937,
+          "bad_2px": 29.411996364879027,
+          "bad_3px": 23.832424275907837,
+          "bad_5px": 18.062963616127128,
+          "d1_all": 15.89370231456569,
+          "depth_mae_mm": 12.786181246514445,
+          "depth_rmse_mm": 31.30064856557363
+        },
+        "ground": {
+          "num_views": 28,
+          "pixel_count": 6318113,
+          "epe": 11.30440992811981,
+          "rmse": 15.024797220638922,
+          "median_ae": 11.513141768319267,
+          "p95_ae": 25.914002977098725,
+          "p99_ae": 39.771432260785794,
+          "max_ae": 113.80331420898438,
+          "bad_1px": 72.52310935242849,
+          "bad_2px": 67.4988085841453,
+          "bad_3px": 64.97617247428148,
+          "bad_5px": 61.920560775028875,
+          "d1_all": 62.06720266003473,
+          "depth_mae_mm": 67.50195956475395,
+          "depth_rmse_mm": 198.96831939588637
+        },
+        "consistent_diag": {
+          "num_views": 28,
+          "pixel_count": 22435042,
+          "epe": 2.537424196461939,
+          "rmse": 6.753671894392454,
+          "median_ae": 0.49647726331438335,
+          "p95_ae": 16.092174952370772,
+          "p99_ae": 31.419305809565923,
+          "max_ae": 132.59117579460144,
+          "bad_1px": 29.965310517359406,
+          "bad_2px": 17.908315036807153,
+          "bad_3px": 14.165500559348184,
+          "bad_5px": 11.194371733291161,
+          "d1_all": 10.299628589953164,
+          "depth_mae_mm": 10.471900920083995,
+          "depth_rmse_mm": 45.22401928431842
+        },
+        "inconsistent_diag": {
+          "num_views": 28,
+          "pixel_count": 13947545,
+          "epe": 8.656548520074733,
+          "rmse": 12.82148857140266,
+          "median_ae": 4.754988397870745,
+          "p95_ae": 25.87247524261474,
+          "p99_ae": 39.265748313495074,
+          "max_ae": 135.96041870117188,
+          "bad_1px": 76.6373723834553,
+          "bad_2px": 65.16899569063946,
+          "bad_3px": 58.01970884481821,
+          "bad_5px": 48.97839727349867,
+          "d1_all": 45.80811891985292,
+          "depth_mae_mm": 41.29451234127415,
+          "depth_rmse_mm": 129.44092686885782
+        }
+      }
+    }
+  ]
+}

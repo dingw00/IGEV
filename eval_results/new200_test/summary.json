@@ -1,0 +1,535 @@
+{
+  "dataset": {
+    "root": "E:\\HYKJ\\IGEV\\data\\tea_stereo_250_scenes_20261211_094613",
+    "num_views": 112,
+    "num_scenes": 28,
+    "batches": [
+      "new_200"
+    ],
+    "splits": [
+      "test"
+    ],
+    "skipped_missing": 0,
+    "evaluated_views": 112
+  },
+  "models": [
+    {
+      "name": "igev_pt",
+      "family": "igev",
+      "backend": {
+        "backend_type": "pytorch",
+        "model_family": "igev",
+        "model_path": "E:\\HYKJ\\IGEV\\IGEV-Stereo\\pretrained_models\\sceneflow.pth",
+        "fixed_hw": null,
+        "torch_version": "2.8.0+cu129",
+        "device": "cuda:0",
+        "iters": 32,
+        "mixed_precision": false,
+        "allow_tf32": false,
+        "repo_path": "E:\\HYKJ\\IGEV\\IGEV-Stereo"
+      },
+      "preprocess": {
+        "model_family": "igev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 2321.09489108968,
+        "median": 2323.6344499746338,
+        "p95": 2338.165969995316,
+        "min": 2292.6573001313955,
+        "max": 2343.7071999069303,
+        "fps": 0.430831158105101
+      },
+      "peak_torch_gpu_mem_mb": 1770.16,
+      "metrics": {
+        "all_valid": {
+          "num_views": 112,
+          "pixel_count": 145675104,
+          "epe": 7.382440698104822,
+          "rmse": 17.3208296423066,
+          "median_ae": 0.8900457790919712,
+          "p95_ae": 40.32785948089189,
+          "p99_ae": 77.20051863840645,
+          "max_ae": 179.52543687820435,
+          "bad_1px": 47.499767015783284,
+          "bad_2px": 36.41350961383216,
+          "bad_3px": 31.689149849517182,
+          "bad_5px": 26.634708288933158,
+          "d1_all": 24.953467683812327,
+          "depth_mae_mm": 66.9575426353826,
+          "depth_rmse_mm": 431.74381299500965
+        },
+        "plant": {
+          "num_views": 112,
+          "pixel_count": 120461010,
+          "epe": 5.865465124668918,
+          "rmse": 15.75920548143767,
+          "median_ae": 0.7849950790405273,
+          "p95_ae": 31.52769389152524,
+          "p99_ae": 78.86286174552778,
+          "max_ae": 179.52543687820435,
+          "bad_1px": 44.22978688290925,
+          "bad_2px": 31.793308058765238,
+          "bad_3px": 26.566401028847427,
+          "bad_5px": 21.079106841292464,
+          "d1_all": 18.958809991714332,
+          "depth_mae_mm": 44.08892607912461,
+          "depth_rmse_mm": 437.1249458714321
+        },
+        "ground": {
+          "num_views": 112,
+          "pixel_count": 25214094,
+          "epe": 14.629832165806105,
+          "rmse": 23.38399880802659,
+          "median_ae": 8.67206004687718,
+          "p95_ae": 53.28971792544635,
+          "p99_ae": 71.41020369819232,
+          "max_ae": 106.01933574676514,
+          "bad_1px": 63.122184759047855,
+          "bad_2px": 58.48664639705079,
+          "bad_3px": 56.16321966595349,
+          "bad_5px": 53.17674313421692,
+          "d1_all": 53.593105506785214,
+          "depth_mae_mm": 176.2131366820316,
+          "depth_rmse_mm": 405.04964275212546
+        },
+        "consistent_diag": {
+          "num_views": 112,
+          "pixel_count": 90286740,
+          "epe": 2.8855927079630006,
+          "rmse": 8.829784366837133,
+          "median_ae": 0.491257905960083,
+          "p95_ae": 16.054722561155035,
+          "p99_ae": 43.87115440573008,
+          "max_ae": 162.22358322143555,
+          "bad_1px": 30.453638042529832,
+          "bad_2px": 18.891703255649723,
+          "bad_3px": 15.025675974124217,
+          "bad_5px": 11.581482507841129,
+          "d1_all": 10.360101605174801,
+          "depth_mae_mm": 21.117558781667352,
+          "depth_rmse_mm": 257.30106575690786
+        },
+        "inconsistent_diag": {
+          "num_views": 112,
+          "pixel_count": 55388364,
+          "epe": 14.712603858465672,
+          "rmse": 25.728603861491816,
+          "median_ae": 5.543278932571411,
+          "p95_ae": 61.64608217094625,
+          "p99_ae": 91.17225992509294,
+          "max_ae": 179.52543687820435,
+          "bad_1px": 75.286097997045,
+          "bad_2px": 64.9752265656375,
+          "bad_3px": 58.851727413360685,
+          "bad_5px": 51.172473698627385,
+          "d1_all": 48.74163100394155,
+          "depth_mae_mm": 141.6798416617271,
+          "depth_rmse_mm": 618.3326482892355
+        }
+      }
+    },
+    {
+      "name": "ggev_it32",
+      "family": "ggev",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "ggev",
+        "model_path": "E:\\HYKJ\\IGEV\\GGEV\\models\\GGEV_it32_1280_1024.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "ggev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 7230.978241965723,
+        "median": 7294.318800093606,
+        "p95": 7716.964060033206,
+        "min": 6964.312199968845,
+        "max": 7738.272299990058,
+        "fps": 0.13829387484481664
+      },
+      "peak_torch_gpu_mem_mb": 8.12,
+      "metrics": {
+        "all_valid": {
+          "num_views": 112,
+          "pixel_count": 145675104,
+          "epe": 4.931690678583964,
+          "rmse": 9.622974156176248,
+          "median_ae": 0.9110312461853027,
+          "p95_ae": 22.312533918448853,
+          "p99_ae": 35.654383656638004,
+          "max_ae": 164.45824146270752,
+          "bad_1px": 47.88572246359954,
+          "bad_2px": 36.025540781491394,
+          "bad_3px": 31.012089752824203,
+          "bad_5px": 25.73404855780985,
+          "d1_all": 24.029346840212312,
+          "depth_mae_mm": 22.58695900571614,
+          "depth_rmse_mm": 82.29441546915432
+        },
+        "plant": {
+          "num_views": 112,
+          "pixel_count": 120461010,
+          "epe": 3.543012408953239,
+          "rmse": 7.944860586600799,
+          "median_ae": 0.744943380355835,
+          "p95_ae": 18.882721168654296,
+          "p99_ae": 34.56903869628905,
+          "max_ae": 164.45824146270752,
+          "bad_1px": 42.61735975814913,
+          "bad_2px": 29.33907909289487,
+          "bad_3px": 23.82680005754559,
+          "bad_5px": 18.096881306241745,
+          "d1_all": 16.007871758671126,
+          "depth_mae_mm": 12.813193010711627,
+          "depth_rmse_mm": 35.23433164273478
+        },
+        "ground": {
+          "num_views": 112,
+          "pixel_count": 25214094,
+          "epe": 11.566138338086203,
+          "rmse": 15.278974061999469,
+          "median_ae": 11.747757264545985,
+          "p95_ae": 26.39790461744581,
+          "p99_ae": 39.173818088769906,
+          "max_ae": 113.80326843261719,
+          "bad_1px": 73.05546651805138,
+          "bad_2px": 67.97029074294718,
+          "bad_3px": 65.34000388830152,
+          "bad_5px": 62.220819831955886,
+          "d1_all": 62.352159074206675,
+          "depth_mae_mm": 69.28158486981242,
+          "depth_rmse_mm": 182.20022582242694
+        },
+        "consistent_diag": {
+          "num_views": 112,
+          "pixel_count": 90286740,
+          "epe": 2.552194473859626,
+          "rmse": 6.778319870657939,
+          "median_ae": 0.4984513350895473,
+          "p95_ae": 16.33089791706629,
+          "p99_ae": 31.249140647479447,
+          "max_ae": 156.05791091918945,
+          "bad_1px": 30.161381394432894,
+          "bad_2px": 18.0113425293681,
+          "bad_3px": 14.235887794819039,
+          "bad_5px": 11.23670984244198,
+          "d1_all": 10.360027397157102,
+          "depth_mae_mm": 10.685408939510708,
+          "depth_rmse_mm": 41.99048671700304
+        },
+        "inconsistent_diag": {
+          "num_views": 112,
+          "pixel_count": 55388364,
+          "epe": 8.810428732066335,
+          "rmse": 12.98668750658579,
+          "median_ae": 4.881934302193778,
+          "p95_ae": 26.171845490591863,
+          "p99_ae": 39.39911239436693,
+          "max_ae": 164.45824146270752,
+          "bad_1px": 76.7775845482636,
+          "bad_2px": 65.38988947209201,
+          "bad_3px": 58.35842163527343,
+          "bad_5px": 49.36568084950117,
+          "d1_all": 46.31125230562867,
+          "depth_mae_mm": 41.98730895073949,
+          "depth_rmse_mm": 122.21988698581643
+        }
+      }
+    },
+    {
+      "name": "fflo_onnx",
+      "family": "fflo",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "fflo",
+        "model_path": "E:\\HYKJ\\IGEV\\IGEV-Stereo\\converted_models\\FFLONet.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "fflo",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 2644.846736596914,
+        "median": 2641.4384500822052,
+        "p95": 2694.3992850137874,
+        "min": 2584.5812999177724,
+        "max": 2807.1796000003815,
+        "fps": 0.3780937421299071
+      },
+      "peak_torch_gpu_mem_mb": 8.12,
+      "metrics": {
+        "all_valid": {
+          "num_views": 112,
+          "pixel_count": 145675104,
+          "epe": 7.1194369063033385,
+          "rmse": 15.001269896314337,
+          "median_ae": 1.1581233910151891,
+          "p95_ae": 36.20605464492525,
+          "p99_ae": 60.68764968088692,
+          "max_ae": 178.36602783203125,
+          "bad_1px": 53.123274241836135,
+          "bad_2px": 39.35524151058784,
+          "bad_3px": 33.64875167688228,
+          "bad_5px": 28.00438501832132,
+          "d1_all": 26.420049097751114,
+          "depth_mae_mm": 41.312269234448515,
+          "depth_rmse_mm": 108.08842179420861
+        },
+        "plant": {
+          "num_views": 112,
+          "pixel_count": 120461010,
+          "epe": 5.9912100029327595,
+          "rmse": 13.670523997467763,
+          "median_ae": 1.0249255725315638,
+          "p95_ae": 32.55085326262881,
+          "p99_ae": 59.21513340473174,
+          "max_ae": 178.36602783203125,
+          "bad_1px": 50.42040158886265,
+          "bad_2px": 35.30083468501551,
+          "bad_3px": 29.20826083062063,
+          "bad_5px": 23.400339246698994,
+          "d1_all": 21.274380814173814,
+          "depth_mae_mm": 27.767096190029466,
+          "depth_rmse_mm": 76.48277266351704
+        },
+        "ground": {
+          "num_views": 112,
+          "pixel_count": 25214094,
+          "epe": 12.509571181569877,
+          "rmse": 20.18227001489451,
+          "median_ae": 6.487035955701556,
+          "p95_ae": 45.42145541821206,
+          "p99_ae": 62.507967404638,
+          "max_ae": 146.17206573486328,
+          "bad_1px": 66.036320797408,
+          "bad_2px": 58.72527880636917,
+          "bad_3px": 54.863315731273154,
+          "bad_5px": 50.00033711304479,
+          "d1_all": 51.00361726263097,
+          "depth_mae_mm": 106.02469656003461,
+          "depth_rmse_mm": 198.8787904762528
+        },
+        "consistent_diag": {
+          "num_views": 112,
+          "pixel_count": 90286740,
+          "epe": 2.968762816896012,
+          "rmse": 7.9584488443184105,
+          "median_ae": 0.6579610279628209,
+          "p95_ae": 17.34729558399744,
+          "p99_ae": 37.660256385632906,
+          "max_ae": 178.36602783203125,
+          "bad_1px": 36.816914643279844,
+          "bad_2px": 21.24815892123251,
+          "bad_3px": 16.163839784225235,
+          "bad_5px": 12.123058158927877,
+          "d1_all": 10.872987550552828,
+          "depth_mae_mm": 14.150156036069987,
+          "depth_rmse_mm": 48.09288335315326
+        },
+        "inconsistent_diag": {
+          "num_views": 112,
+          "pixel_count": 55388364,
+          "epe": 13.885313441942774,
+          "rmse": 22.104792700145293,
+          "median_ae": 6.640810762132917,
+          "p95_ae": 50.203951910563866,
+          "p99_ae": 70.06152365122522,
+          "max_ae": 151.26324081420898,
+          "bad_1px": 79.70373163576379,
+          "bad_2px": 68.87099788684858,
+          "bad_3px": 62.15032818084318,
+          "bad_5px": 53.892010603526764,
+          "d1_all": 51.762799854496514,
+          "depth_mae_mm": 85.58833148089029,
+          "depth_rmse_mm": 164.1862656665896
+        }
+      }
+    },
+    {
+      "name": "ggev_it32_optimized",
+      "family": "ggev",
+      "backend": {
+        "backend_type": "onnx",
+        "model_family": "ggev",
+        "model_path": "E:\\HYKJ\\IGEV\\GGEV\\optimized\\GGEV_it32_1280_1024_optimized_fp32.onnx",
+        "fixed_hw": [
+          1024,
+          1280
+        ],
+        "ort_version": "1.31.1",
+        "active_providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "allow_tf32": false,
+        "inputs": [
+          "leftImage",
+          "rightImage"
+        ],
+        "output": "disparity"
+      },
+      "preprocess": {
+        "model_family": "ggev",
+        "color_mode": "RGB",
+        "scale_mode": "raw_255",
+        "divis_by": 32,
+        "pad_mode": "sintel",
+        "target_height": null,
+        "target_width": null,
+        "dtype": "float32"
+      },
+      "latency_ms": {
+        "mean": 137072.57970535714,
+        "median": 32173.725,
+        "p95": 439050.63,
+        "min": 29551.834,
+        "max": 880758.865,
+        "fps": 0.007295405121502338
+      },
+      "peak_torch_gpu_mem_mb": 0,
+      "metrics": {
+        "all_valid": {
+          "num_views": 112,
+          "pixel_count": 145675104,
+          "epe": 4.9316619648969695,
+          "rmse": 9.622963197882303,
+          "median_ae": 0.9110268524714878,
+          "p95_ae": 22.312197440011154,
+          "p99_ae": 35.65396158218383,
+          "max_ae": 164.4620122909546,
+          "bad_1px": 47.88583984810472,
+          "bad_2px": 36.025619724287274,
+          "bad_3px": 31.012100736169717,
+          "bad_5px": 25.73413642457396,
+          "d1_all": 24.029409307989923,
+          "depth_mae_mm": 22.58940431307478,
+          "depth_rmse_mm": 82.44284798607391
+        },
+        "consistent_diag": {
+          "num_views": 112,
+          "pixel_count": 90286740,
+          "epe": 2.55215801734835,
+          "rmse": 6.7782145453784155,
+          "median_ae": 0.4984519141060965,
+          "p95_ae": 16.33056012221744,
+          "p99_ae": 31.24849713393619,
+          "max_ae": 155.22346305847168,
+          "bad_1px": 30.16149658299768,
+          "bad_2px": 18.011163101026796,
+          "bad_3px": 14.23581358680134,
+          "bad_5px": 11.236685475630198,
+          "d1_all": 10.360051763968883,
+          "depth_mae_mm": 10.684935707021747,
+          "depth_rmse_mm": 40.922690602293535
+        },
+        "ground": {
+          "num_views": 112,
+          "pixel_count": 25214094,
+          "epe": 11.566114059092648,
+          "rmse": 15.278905449890361,
+          "median_ae": 11.747540542057582,
+          "p95_ae": 26.397784245014186,
+          "p99_ae": 39.173805302551806,
+          "max_ae": 113.80331420898438,
+          "bad_1px": 73.05566481984242,
+          "bad_2px": 67.97057233149047,
+          "bad_3px": 65.33965884318509,
+          "bad_5px": 62.221529752367864,
+          "d1_all": 62.35284519840372,
+          "depth_mae_mm": 69.28276549997791,
+          "depth_rmse_mm": 181.38892756568487
+        },
+        "inconsistent_diag": {
+          "num_views": 112,
+          "pixel_count": 55388364,
+          "epe": 8.810412639701084,
+          "rmse": 12.986755760767482,
+          "median_ae": 4.882074730736869,
+          "p95_ae": 26.171426384789594,
+          "p99_ae": 39.40023632645606,
+          "max_ae": 164.4620122909546,
+          "bad_1px": 76.77770551229858,
+          "bad_2px": 65.39038957713213,
+          "bad_3px": 58.35857148624213,
+          "bad_5px": 49.36595166450484,
+          "d1_all": 46.31137688053036,
+          "depth_mae_mm": 41.994513286395204,
+          "depth_rmse_mm": 123.07040929917656
+        },
+        "plant": {
+          "num_views": 112,
+          "pixel_count": 120461010,
+          "epe": 3.542982767025835,
+          "rmse": 7.944872154286099,
+          "median_ae": 0.7449502263750348,
+          "p95_ae": 18.882465733800608,
+          "p99_ae": 34.56781621319906,
+          "max_ae": 164.4620122909546,
+          "bad_1px": 42.617460205588515,
+          "bad_2px": 29.339115619236466,
+          "bad_3px": 23.826885562390686,
+          "bad_5px": 18.096838968891262,
+          "d1_all": 16.0078036868527,
+          "depth_mae_mm": 12.815902479422466,
+          "depth_rmse_mm": 36.507048236283474
+        }
+      },
+      "evaluation_chunks": [
+        "E:\\HYKJ\\IGEV\\eval_results\\ggev_optimized_new200_chunk01",
+        "E:\\HYKJ\\IGEV\\eval_results\\ggev_optimized_new200_chunk02",
+        "E:\\HYKJ\\IGEV\\eval_results\\ggev_optimized_new200_chunk03",
+        "E:\\HYKJ\\IGEV\\eval_results\\ggev_optimized_new200_chunk04"
+      ]
+    }
+  ]
+}

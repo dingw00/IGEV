@@ -39,7 +39,18 @@ class OnnxRuntimeBackend(StereoBackend):
         self.allow_tf32 = bool(allow_tf32)
 
         if self.provider_mode == "cuda" and hasattr(ort, "preload_dlls"):
-            ort.preload_dlls()
+            # On Windows, preloading nvidia-cudnn-cu13 before importing torch causes
+            # WinError 127 when torch later loads its own cudnn_cnn64_9.dll.
+            # Importing torch first lets both runtimes share cuDNN 9 cleanly while
+            # preload_dlls loads the CUDA runtime/cuBLAS DLLs required by ORT.
+            torch_loaded = False
+            try:
+                import torch  # noqa: F401
+
+                torch_loaded = True
+            except Exception:
+                torch_loaded = False
+            ort.preload_dlls(cuda=True, cudnn=not torch_loaded)
 
         options = ort.SessionOptions()
         options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
